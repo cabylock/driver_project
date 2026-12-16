@@ -22,12 +22,11 @@ sudo rmmod sbpipe
 
 ## Chạy test
 ```bash
-sudo ./run_tests.sh
+sudo ./run_tests.sh       # chạy toàn bộ, mặc định stress 65s
+sudo ./run_tests.sh 65    
 
 
 ./test tc01..tc12: run 1 test
 ./test all : run all tests
 ./test all 65 : run test 65s stress
-
-
 ```
