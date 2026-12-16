@@ -5,7 +5,7 @@
 - `sbpipe_bug.c`: bản cố ý nhả lock sớm trong `sbpipe_write` để kiểm chứng bộ test bắt lỗi thật.
 - `Makefile`: biên dịch `sbpipe.ko` và `./test`.
 - `test.c`: bộ test chức năng (`TC-01`..`TC-12`) và stress test 4W/4R (`TC-13`).
-- `run_tests.sh`: script chạy toàn bộ `TC-01`..`TC-15`, kiểm tra `rmmod` và `dmesg`, trả mã `0` khi đạt tất cả.
+- `run_tests.sh`: script chạy toàn bộ `TC-01`..`TC-16`, kiểm tra `rmmod` và `dmesg`, trả mã `0` khi đạt tất cả.
 
 ## Biên dịch
 ```bash

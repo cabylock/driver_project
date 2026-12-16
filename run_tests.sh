@@ -7,7 +7,7 @@ cd "$DIR"
 STRESS_SEC="${STRESS_SEC:-65}"
 SKIP_BUILD="${SKIP_BUILD:-0}"
 FAIL=0
-DMESG_START_LINE=$(dmesg | wc -l)
+DMESG_MARK="sbpipe-test-$$-$(date +%s)"
 
 cleanup() {
 	exec 3<&- 2>/dev/null || true
@@ -21,6 +21,8 @@ if [ "$(id -u)" -ne 0 ]; then
 	echo "[FAIL] Run as root (sudo ./run_tests.sh)"
 	exit 1
 fi
+
+echo "$DMESG_MARK" > /dev/kmsg || { echo "[FAIL] Cannot write marker to /dev/kmsg"; exit 1; }
 
 echo "=== Platform ==="
 echo "Kernel: $(uname -r) | Arch: $(uname -m) | CPUs: $(nproc)"
@@ -66,14 +68,26 @@ else
 	echo "[PASS] TC-14b: rmmod clean, no leftover devices"
 fi
 
-echo "=== TC-15: dmesg check ==="
-DMESG_NEW=$(dmesg | tail -n +"$((DMESG_START_LINE + 1))")
+echo "=== TC-15: stress (capacity=1000) ==="
+insmod sbpipe.ko capacity=1000 || exit 1
+sleep 0.2
+SBPIPE_TC_ID=TC-15 ./test tc13 "$STRESS_SEC" || FAIL=1
+rmmod sbpipe || { echo "[FAIL] TC-15: rmmod failed"; FAIL=1; }
+
+echo "=== TC-16: dmesg check ==="
+if dmesg | grep -qF "$DMESG_MARK"; then
+	DMESG_NEW=$(dmesg | sed -n "/$DMESG_MARK/,\$p")
+else
+	echo "[FAIL] TC-16: dmesg marker missing (ring buffer wrapped)"
+	FAIL=1
+	DMESG_NEW=$(dmesg)
+fi
 if printf '%s\n' "$DMESG_NEW" | grep -qiE 'oops|BUG:|WARNING:|Call Trace|sleeping function called from invalid context|KCSAN'; then
-	echo "[FAIL] TC-15: kernel error/warning found in dmesg:"
+	echo "[FAIL] TC-16: kernel error/warning found in dmesg:"
 	printf '%s\n' "$DMESG_NEW"
 	FAIL=1
 else
-	echo "[PASS] TC-15: dmesg clean (no oops, BUG, or WARNING)"
+	echo "[PASS] TC-16: dmesg clean (no oops, BUG, or WARNING)"
 fi
 
 if [ "$FAIL" -eq 0 ]; then
