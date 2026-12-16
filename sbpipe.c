@@ -127,7 +127,7 @@ static ssize_t sbpipe_write(struct file *filp, const char __user *buf,
   if (count == 0)
     return 0;
 
-  need = (count <= 64 && count <= capacity) ? count : 1;
+  need = (count <= 64) ? count : 1;
 
   for (;;) {
     if (mutex_lock_interruptible(&dev->wlock))
@@ -200,7 +200,7 @@ static const struct file_operations sbpipe_fops = {
 static int __init sbpipe_init(void) {
   int ret, i;
 
-  if (capacity == 0)
+  if (capacity < 64)
     return -EINVAL;
 
   ret = alloc_chrdev_region(&devt_base, 0, NUM_DEVICES, DEVICE_NAME);

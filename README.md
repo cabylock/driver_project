@@ -15,10 +15,11 @@ make
 
 ## Nạp / gỡ module thủ công
 ```bash
-sudo insmod sbpipe.ko              # mặc định capacity=4096
+sudo insmod sbpipe.ko              # mặc định capacity=4096 (tối thiểu 64)
 sudo insmod sbpipe.ko capacity=256 
 sudo rmmod sbpipe
 ```
+
 
 ## Chạy test
 ```bash
