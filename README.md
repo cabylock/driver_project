@@ -30,3 +30,10 @@ sudo ./run_tests.sh 65
 ./test all : run all tests
 ./test all 65 : run test 65s stress
 ```
+
+## Test với phiên bản lỗi  `sbpipe_bug.c`
+```bash
+cp sbpipe_bug.c sbpipe.c && sudo ./run_tests.sh
+git checkout sbpipe.c
+```
+
